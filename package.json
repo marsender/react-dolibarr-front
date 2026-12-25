@@ -14,21 +14,21 @@
 		"hooks:install": "husky"
 	},
 	"dependencies": {
-		"@reduxjs/toolkit": "^2.16.0",
-		"axios": "^1.22.0",
+		"@reduxjs/toolkit": "^2.17.0",
+		"axios": "^1.23.0",
 		"dotenv": "^18.0.10",
 		"he": "^2.0.0",
-		"i18next": "^27.2.14",
+		"i18next": "^27.2.16",
 		"prop-types": "^15.8.1",
 		"react": "^19.3.1",
 		"react-dom": "^19.3.1",
-		"react-i18next": "^18.0.3",
-		"react-redux": "^9.3.1",
+		"react-i18next": "^18.0.4",
+		"react-redux": "^9.3.3",
 		"react-router-dom": "^7.18.8",
 		"redux": "^5.0.1"
 	},
 	"devDependencies": {
-		"@babel/core": "^7.29.20",
+		"@babel/core": "^7.29.21",
 		"@babel/preset-env": "^7.29.20",
 		"@babel/preset-react": "^7.29.17",
 		"@eslint/js": "^10.0.1",
@@ -40,27 +40,28 @@
 		"@types/node": "^26.6.12",
 		"@types/react": "^19.3.4",
 		"@types/react-dom": "^19.3.0",
-		"@vitejs/plugin-react": "^6.3.1",
+		"@vitejs/plugin-react": "^6.4.0",
 		"autoprefixer": "^10.7.1",
 		"babel-jest": "^30.5.2",
 		"eslint": "^10.17.0",
 		"eslint-plugin-react-hooks": "^7.1.1",
 		"eslint-plugin-react-refresh": "^0.5.8",
-		"globals": "^17.15.0",
+		"globals": "^17.15.1",
 		"husky": "^9.1.7",
 		"jest": "^30.5.2",
 		"jest-environment-jsdom": "^30.5.2",
-		"knip": "^6.56.2",
+		"knip": "^6.58.0",
 		"postcss": "^8.5.35",
 		"tailwindcss": "^4.3.5",
 		"typescript": "^7.1.2",
-		"vite": "^8.4.4"
+		"vite": "^8.4.6"
 	},
 	"overrides": {
 		"@tailwindcss/typography": {
 			"postcss-selector-parser": "^6.1.6"
 		},
 		"minimatch": "^11.0.10",
-		"glob": "^14.0.6"
+		"glob": "^14.0.6",
+		"parse5": "^8.1.1"
 	}
 }
