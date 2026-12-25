@@ -52,6 +52,23 @@ npm run preview
 
 Open the app in your browser http://react-dolibarr-front.localhost:4174/
 
+## Deploy
+
+On the server, as the user who runs pm2. The first time, once `.env.local` is set:
+
+```bash
+npm ci
+npm run build
+pm2 start pm2.config.cjs
+pm2 save
+```
+
+Then for each deploy (pull, install, build, restart, check that `SITE_URL` serves the new build):
+
+```bash
+cmd/deploy.sh
+```
+
 ## Lint code
 
 ```bash
