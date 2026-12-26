@@ -53,4 +53,12 @@ export default defineConfig([
 			},
 		},
 	},
+	{
+		files: ['pm2*.config.cjs'],
+		languageOptions: {
+			globals: {
+				...globals.node,
+			},
+		},
+	},
 ])

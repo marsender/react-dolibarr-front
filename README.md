@@ -8,10 +8,12 @@ This project is a React-based frontend for the Dolibarr ERP & CRM software. It c
 
 ## Requirements
 
-This project require the following to get started:
-
-- node
-- a Dolibarr instance with api enabled
+| Tool     | Recommended | Notes                                        |
+| -------- | ----------- | -------------------------------------------- |
+| Node.js  | 24 LTS      | `^22.18` or `>=24.11`                        |
+| npm      | 11          | bundled with Node.js 24                      |
+| Dolibarr | 24          | with the REST API module enabled             |
+| pm2      | latest      | only to deploy with `cmd/deploy.sh`          |
 
 ## Install
 
@@ -28,12 +30,19 @@ Install dependencies
 npm install
 ```
 
-Adjust env file
+Create your local settings (`.env.local` is ignored by git, never put your own values in `.env`)
 
 ```bash
 cp .env .env.local
-nano .env.local
 ```
+
+| Variable    | Description                                                  | Example                                       |
+| ----------- | ------------------------------------------------------------ | --------------------------------------------- |
+| `LOCAL_URL` | Address the dev server listens on                            | `http://localhost:9011/`                      |
+| `SITE_URL`  | URL opened in the browser, with a trailing slash             | `http://localhost:9011/`                      |
+| `API_URL`   | Dolibarr API, reached through the `/api` proxy of the server | `https://dolibarr.example.com/api/index.php/` |
+| `LOCALE`    | Number and date format                                       | `en-US`                                       |
+| `CURRENCY`  | Currency symbol                                              | `$`                                           |
 
 ## Build for dev
 
@@ -41,7 +50,7 @@ nano .env.local
 npm run dev
 ```
 
-Open the app in your browser http://react-dolibarr-front.localhost:9011/
+Open `SITE_URL` in your browser, e.g. http://localhost:9011/
 
 ## Build for prod
 
@@ -50,7 +59,8 @@ npm run build
 npm run preview
 ```
 
-Open the app in your browser http://react-dolibarr-front.localhost:4174/
+The app is served on http://localhost:4173/. `SITE_URL` is set at build time: use this address to
+test locally, or your public URL behind a reverse proxy (Apache, nginx...) that forwards to it.
 
 ## Deploy
 
