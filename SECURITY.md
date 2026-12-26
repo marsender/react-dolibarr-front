@@ -2,17 +2,19 @@
 
 ## Supported Versions
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
-
-| Version | Supported          |
-| ------- | ------------------ |
-| 1.0.x   | :white_check_mark: |
+Only the latest version of the `main` branch receives security fixes.
 
 ## Reporting a Vulnerability
 
-Use this section to tell people how to report a vulnerability.
+Please do not open a public issue for a security problem.
 
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+[Report it privately on GitHub](https://github.com/marsender/react-dolibarr-front/security/advisories/new)
+(**Security** tab, **Report a vulnerability**), with:
+
+- the steps to reproduce it and its impact
+- the commit, and the Dolibarr version if relevant
+
+Remove any real credentials, API keys or customer data from your report.
+
+Vulnerabilities in Dolibarr itself should be reported to the
+[Dolibarr project](https://github.com/Dolibarr/dolibarr/security/policy).
