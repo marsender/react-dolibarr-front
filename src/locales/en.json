@@ -70,6 +70,7 @@
 	},
 	"error": {
 		"empty-fields": "Fields not filled in",
-		"incorrect-fields": "Incorrect fields"
+		"incorrect-fields": "Incorrect fields",
+		"loading": "Unable to load the data"
 	}
 }

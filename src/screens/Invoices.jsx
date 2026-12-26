@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import apiInvoiceService from '../services/apiInvoiceService'
 import InvoiceComponent from '../components/InvoiceComponent'
+import { getInvoiceTotals, getSelectableYears, hasPreviousPeriod, isPeriodAvailable, shiftPeriod } from '../lib/invoices'
 
 const Invoices = () => {
 	const { t } = useTranslation()
@@ -10,7 +11,10 @@ const Invoices = () => {
 	const [dateFilter, setDateFilter] = useState('year') // 'year' or 'month'
 	const [selectedYear, setSelectedYear] = useState(new Date().getFullYear())
 	const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth() + 1)
-	const [loading, setLoading] = useState(true)
+	const [loadedPeriod, setLoadedPeriod] = useState(null)
+	const [error, setError] = useState(false)
+	const currentPeriod = dateFilter === 'month' ? `${selectedYear}-${selectedMonth}` : `${selectedYear}`
+	const loading = loadedPeriod !== currentPeriod
 
 	useEffect(() => {
 		document.title = t('app.title') + ' - ' + t('invoices.title')
@@ -21,40 +25,41 @@ const Invoices = () => {
 		if (dateFilter === 'month') {
 			filters.month = selectedMonth
 		}
-		apiInvoiceService.getInvoices(filters).then((response) => {
-			setInvoices(response)
-			setLoading(false)
-		})
-	}, [t, dateFilter, selectedYear, selectedMonth])
-
-	const totals = useMemo(() => {
-		if (!invoices || invoices.length === 0) {
-			return { count: 0, ht: 0, htPaid: 0, ttc: 0 }
+		// Set when the period changes, so that a late response does not replace the current one
+		let ignore = false
+		apiInvoiceService
+			.getInvoices(filters)
+			.then((response) => {
+				if (ignore) return
+				setInvoices(response)
+				setError(false)
+				setLoadedPeriod(currentPeriod)
+			})
+			.catch((err) => {
+				console.error(err)
+				if (ignore) return
+				setInvoices([])
+				setError(true)
+				setLoadedPeriod(currentPeriod)
+			})
+		return () => {
+			ignore = true
 		}
-		const totalHt = invoices.reduce((sum, invoice) => sum + invoice.ht, 0)
-		const totalHtPaid = invoices.filter((invoice) => invoice.status === 2).reduce((sum, invoice) => sum + invoice.ht, 0)
-		const totalTtc = invoices.reduce((sum, invoice) => sum + invoice.ttc, 0)
-		return {
-			count: invoices.length,
-			ht: totalHt,
-			htPaid: totalHtPaid,
-			ttc: totalTtc,
-		}
-	}, [invoices])
+	}, [t, dateFilter, selectedYear, selectedMonth, currentPeriod])
 
-	const handleYearChange = (direction) => {
-		setSelectedYear((prevYear) => (direction === 'prev' ? prevYear - 1 : prevYear + 1))
-	}
+	const totals = useMemo(() => getInvoiceTotals(invoices), [invoices])
 
-	const handleMonthChange = (direction) => {
-		const newDate = new Date(selectedYear, selectedMonth - 1, 1)
-		if (direction === 'prev') {
-			newDate.setMonth(newDate.getMonth() - 1)
-		} else {
-			newDate.setMonth(newDate.getMonth() + 1)
-		}
-		setSelectedYear(newDate.getFullYear())
-		setSelectedMonth(newDate.getMonth() + 1)
+	const today = new Date()
+	const years = getSelectableYears(today)
+	const period = { type: dateFilter, year: selectedYear, month: selectedMonth }
+	const previousPeriod = shiftPeriod(period, -1)
+	const nextPeriod = shiftPeriod(period, 1)
+	const hasPrevious = hasPreviousPeriod(period, today)
+	const hasNext = isPeriodAvailable(nextPeriod, today)
+
+	const selectPeriod = ({ year, month }) => {
+		setSelectedYear(year)
+		setSelectedMonth(month)
 	}
 
 	// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat
@@ -79,7 +84,7 @@ const Invoices = () => {
 				<div className="flex items-center space-x-4">
 					{dateFilter === 'year' && (
 						<div className="flex items-center space-x-2">
-							<button type="button" onClick={() => handleYearChange('prev')} className="p-2.5 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:outline-none focus:ring-blue-300 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:border-gray-600 dark:focus:ring-gray-700">
+							<button type="button" disabled={!hasPrevious} onClick={() => selectPeriod(previousPeriod)} className="disabled:opacity-40 disabled:pointer-events-none p-2.5 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:outline-none focus:ring-blue-300 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:border-gray-600 dark:focus:ring-gray-700">
 								&lt;
 							</button>
 							<div>
@@ -87,21 +92,21 @@ const Invoices = () => {
 									{t('label.year')}
 								</label>
 								<select id="year-select" value={selectedYear} onChange={(e) => setSelectedYear(parseInt(e.target.value, 10))} className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
-									{Array.from({ length: 10 }, (_, i) => new Date().getFullYear() - i).map((year) => (
+									{years.map((year) => (
 										<option key={year} value={year}>
 											{year}
 										</option>
 									))}
 								</select>
 							</div>
-							<button type="button" onClick={() => handleYearChange('next')} className="p-2.5 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:outline-none focus:ring-blue-300 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:border-gray-600 dark:focus:ring-gray-700">
+							<button type="button" disabled={!hasNext} onClick={() => selectPeriod(nextPeriod)} className="disabled:opacity-40 disabled:pointer-events-none p-2.5 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:outline-none focus:ring-blue-300 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:border-gray-600 dark:focus:ring-gray-700">
 								&gt;
 							</button>
 						</div>
 					)}
 					{dateFilter === 'month' && (
 						<div className="flex items-center space-x-2">
-							<button type="button" onClick={() => handleMonthChange('prev')} className="p-2.5 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:outline-none focus:ring-blue-300 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:border-gray-600 dark:focus:ring-gray-700">
+							<button type="button" disabled={!hasPrevious} onClick={() => selectPeriod(previousPeriod)} className="disabled:opacity-40 disabled:pointer-events-none p-2.5 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:outline-none focus:ring-blue-300 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:border-gray-600 dark:focus:ring-gray-700">
 								&lt;
 							</button>
 							<div>
@@ -121,14 +126,14 @@ const Invoices = () => {
 									{t('label.year')}
 								</label>
 								<select id="year-select-month" value={selectedYear} onChange={(e) => setSelectedYear(parseInt(e.target.value, 10))} className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
-									{Array.from({ length: 10 }, (_, i) => new Date().getFullYear() - i).map((year) => (
+									{years.map((year) => (
 										<option key={year} value={year}>
 											{year}
 										</option>
 									))}
 								</select>
 							</div>
-							<button type="button" onClick={() => handleMonthChange('next')} className="p-2.5 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:outline-none focus:ring-blue-300 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:border-gray-600 dark:focus:ring-gray-700">
+							<button type="button" disabled={!hasNext} onClick={() => selectPeriod(nextPeriod)} className="disabled:opacity-40 disabled:pointer-events-none p-2.5 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:outline-none focus:ring-blue-300 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:border-gray-600 dark:focus:ring-gray-700">
 								&gt;
 							</button>
 						</div>
@@ -154,6 +159,8 @@ const Invoices = () => {
 			<ul className="divide-y divide-gray-200 dark:divide-gray-700">
 				{loading ? (
 					<p>{t('label.loading')}</p>
+				) : error ? (
+					<p role="alert">{t('error.loading')}</p>
 				) : (
 					invoices.map((item) => (
 						<li key={item.id} className="py-3 sm:py-4">
@@ -162,7 +169,7 @@ const Invoices = () => {
 					))
 				)}
 			</ul>
-			{totals.count > 0 && (
+			{!loading && !error && (
 				<footer className="mt-4 p-4 bg-gray-100 dark:bg-gray-800 rounded-lg">
 					<div className="flex justify-between text-base font-semibold">
 						<span>

@@ -1,6 +1,7 @@
 import api from './apiService'
 import apiThirdPartyService from './apiThirdPartyService'
 import { Invoice } from '../entities/Invoice'
+import { isEmptyListError } from '../lib/utils'
 
 const apiInvoiceService = {
 	getInvoices: async (filters) => {
@@ -51,6 +52,9 @@ const apiInvoiceService = {
 				})
 			})
 			.catch((error) => {
+				if (isEmptyListError(error)) {
+					return []
+				}
 				throw new Error(`Axios Invoices error ${error.code}: ${error.message}`)
 			})
 		return items

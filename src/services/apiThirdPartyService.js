@@ -1,5 +1,6 @@
 import api from './apiService'
 import { ThirdParty } from '../entities/ThirdParty'
+import { isEmptyListError } from '../lib/utils'
 
 const apiThirdPartyService = {
 	getThirdParties: async () => {
@@ -18,6 +19,9 @@ const apiThirdPartyService = {
 				return result.data.map((item) => new ThirdParty({ ...item, id: parseInt(item.id, 10) }))
 			})
 			.catch((error) => {
+				if (isEmptyListError(error)) {
+					return []
+				}
 				throw new Error(`Axios ThirdParties error ${error.code}: ${error.message}`)
 			})
 		return items

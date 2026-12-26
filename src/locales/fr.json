@@ -70,6 +70,7 @@
 	},
 	"error": {
 		"empty-fields": "Champs non renseignés",
-		"incorrect-fields": "Champs incorrects"
+		"incorrect-fields": "Champs incorrects",
+		"loading": "Impossible de charger les données"
 	}
 }
